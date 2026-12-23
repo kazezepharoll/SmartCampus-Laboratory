@@ -61,4 +61,6 @@ npm run lint
 npm run db:generate  # after changing src/db/schema.ts
 ```
 
+The photos and logo in `src/assets` come from the 2021 version. Some are stock images, so confirm you hold a license for each one before putting the site online.
+
 Built with Next.js, TypeScript, Tailwind CSS, Drizzle ORM and PostgreSQL. The embedded development database is PGlite. The university name and time zone are set in `src/lib/site.ts`.

@@ -10,7 +10,7 @@ export function Expand({ label, children }: { label: string; children: React.Rea
   return (
     <>
       <button type="button" className="btn justify-self-start" onClick={() => dialog.current?.showModal()}><Plus size={19} aria-hidden />{label}</button>
-      <dialog ref={dialog} aria-labelledby={title} className="m-auto max-h-[92dvh] w-[min(40rem,calc(100vw-1.5rem))] rounded-3xl bg-panel text-ink"
+      <dialog ref={dialog} aria-labelledby={title} className="m-auto max-h-[92dvh] w-[min(40rem,calc(100vw-1.5rem))] rounded-xl bg-panel text-ink"
         onClick={(event) => { if (event.target === dialog.current) dialog.current?.close(); }}>
         <div className="p-6 sm:p-8">
           <div className="mb-6 flex items-center justify-between gap-4">

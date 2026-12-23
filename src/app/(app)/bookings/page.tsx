@@ -24,7 +24,7 @@ export default async function Bookings() {
   ]);
   const when = (b: typeof t.bookings.$inferSelect) => `${fmtDateTime(b.startsAt)} to ${fmtTime(b.endsAt)}`;
   return (
-    <Page title="Bookings" intro={approve ? "Decide requests and book rooms directly." : "Ask for a room. The resource manager confirms each booking."}>
+    <Page photo="chemistry" title="Bookings" intro={approve ? "Decide requests and book rooms directly." : "Ask for a room. The resource manager confirms each booking."}>
       {rooms.length === 0 ? <Empty>No rooms are open for booking right now.</Empty> : (
         <Expand label="Book a room">
           <ActionForm action={bookRoom} submit={approve ? "Book room" : "Request booking"}>

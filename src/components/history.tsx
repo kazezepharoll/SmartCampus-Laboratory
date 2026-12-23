@@ -113,7 +113,7 @@ export function RoomHistory({ roomId, initial, limits }: { roomId: number; initi
       <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Time range">
         {RANGES.map(([value, name]) => (
           <button key={value} type="button" aria-pressed={hours === value} onClick={() => { setHours(value); setLoading(true); void load(value); }}
-            className={`btn-quiet ${hours === value ? "!bg-ink !text-panel" : "!bg-panel"}`}>{name}</button>
+            className={`btn-quiet ${hours === value ? "!bg-card !text-white" : "!bg-panel"}`}>{name}</button>
         ))}
         {failed && <span role="alert" className="text-sm font-medium text-alarm">Couldn&apos;t load this period. Try again.</span>}
       </div>

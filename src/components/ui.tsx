@@ -1,17 +1,22 @@
 import { ArrowLeft, Paperclip } from "lucide-react";
 import Link from "next/link";
+import { PhotoBand, type PhotoName } from "./photo";
 export { Expand } from "./dialog";
 
-export function Page({ title, intro, back, action, children }: { title: string; intro?: string; back?: { href: string; label: string }; action?: React.ReactNode; children: React.ReactNode }) {
+type PageProps = { title: string; intro?: string; back?: { href: string; label: string }; photo?: PhotoName; /** Tall and centered, for the first page people see. */ hero?: boolean; action?: React.ReactNode; children: React.ReactNode };
+export function Page({ title, intro, back, photo = "towers", hero = false, action, children }: PageProps) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-6 pb-10 sm:px-8 lg:pt-9">
-      {back && <Link href={back.href} className="link mb-3 inline-flex items-center gap-1.5"><ArrowLeft size={18} aria-hidden />{back.label}</Link>}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 lg:min-h-11">
-        <div className="max-w-[42rem]"><h1 className="text-[clamp(1.85rem,4vw,2.5rem)] leading-tight">{title}</h1>{intro && <p className="mt-1.5 text-[17px] text-soft">{intro}</p>}</div>
-        {action && <div className="flex flex-wrap gap-3">{action}</div>}
-      </div>
-      <div className="mt-7 grid gap-10">{children}</div>
-    </div>
+    <>
+      <PhotoBand photo={photo} priority>
+        <div className={`mx-auto w-full max-w-6xl px-4 pt-[calc(var(--head,0px)+2.25rem)] sm:px-8 ${hero ? "pb-14 text-center sm:pt-[calc(var(--head,0px)+4rem)] sm:pb-20" : "pb-9 lg:pr-36"}`}>
+          {back && <Link href={back.href} className="mb-2 inline-flex min-h-9 items-center gap-1.5 font-medium text-lavender hover:text-white"><ArrowLeft size={18} aria-hidden />{back.label}</Link>}
+          <h1 className={hero ? "text-[clamp(2rem,5vw,3.4rem)] leading-tight" : "text-[clamp(1.8rem,3.6vw,2.4rem)] leading-tight"}>{title}</h1>
+          {intro && <p className={`mt-2 max-w-[64ch] text-[#dfe3fb] ${hero ? "mx-auto text-lg" : ""}`}>{intro}</p>}
+          {action && <div className={`mt-7 flex flex-wrap gap-3 ${hero ? "justify-center" : ""}`}>{action}</div>}
+        </div>
+      </PhotoBand>
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-8 sm:px-8 sm:py-10">{children}</div>
+    </>
   );
 }
 
@@ -27,7 +32,7 @@ export function Section({ title, children, aside }: { title: string; children: R
 export const Sheet = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => <div className={`panel ${className}`}>{children}</div>;
 export const Rows = ({ children }: { children: React.ReactNode }) => <ul className="panel divide-y divide-line px-5 sm:px-7">{children}</ul>;
 export const Row = ({ children }: { children: React.ReactNode }) => <li className="py-5">{children}</li>;
-export const Empty = ({ children }: { children: React.ReactNode }) => <p className="rounded-3xl bg-well px-6 py-8 text-soft">{children}</p>;
+export const Empty = ({ children }: { children: React.ReactNode }) => <p className="rounded-xl bg-well px-6 py-8 text-soft">{children}</p>;
 
 export function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
@@ -40,8 +45,8 @@ export function Table({ head, children }: { head: string[]; children: React.Reac
   );
 }
 
-const tones = { neutral: "bg-well text-ink", good: "bg-air text-fine", warn: "bg-power text-caution", bad: "bg-danger text-alarm" };
-export const Tag = ({ tone = "neutral", children }: { tone?: keyof typeof tones; children: React.ReactNode }) => <span className={`inline-block rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap ${tones[tone]}`}>{children}</span>;
+const tones = { neutral: "bg-well text-ink", good: "bg-good text-fine", warn: "bg-warn text-caution", bad: "bg-danger text-alarm" };
+export const Tag = ({ tone = "neutral", children }: { tone?: keyof typeof tones; children: React.ReactNode }) => <span className={`inline-block rounded-md px-2.5 py-1 text-sm font-semibold whitespace-nowrap ${tones[tone]}`}>{children}</span>;
 
 const statuses: Record<string, [string, keyof typeof tones]> = {
   pending: ["Waiting", "warn"], approved: ["Approved", "good"], rejected: ["Rejected", "bad"], cancelled: ["Cancelled", "neutral"],
@@ -53,8 +58,6 @@ export const StatusTag = ({ status }: { status: string }) => <Tag tone={statuses
 
 export const FileLink = ({ id }: { id: number | null }) => id === null ? null : <a className="link mt-1 inline-flex w-fit items-center gap-1.5 text-[15px]" href={`/api/files/${id}`}><Paperclip size={16} aria-hidden />Download attachment</a>;
 
-const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
-export const Avatar = ({ name }: { name: string }) => <span aria-hidden className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-people font-semibold text-ink">{initials(name)}</span>;
 
 export function Progress({ value }: { value: number }) {
   return (
@@ -65,13 +68,12 @@ export function Progress({ value }: { value: number }) {
   );
 }
 
-const tints = { warm: "bg-warm", air: "bg-air", power: "bg-power", people: "bg-people", alarm: "bg-danger" };
-/** One large live number. */
-export function Tile({ label, value, note, tint, icon }: { label: string; value: string; note: React.ReactNode; tint: keyof typeof tints; icon: React.ReactNode }) {
+/** One large live number on a navy card. */
+export function Tile({ label, value, note, alarm = false, icon }: { label: string; value: string; note: React.ReactNode; alarm?: boolean; icon: React.ReactNode }) {
   return (
-    <div className={`grid content-between gap-5 rounded-3xl p-5 ${tints[tint]}`}>
-      <div className="flex items-center justify-between gap-2"><span className="font-medium">{label}</span><span aria-hidden>{icon}</span></div>
-      <div><p className={`text-[clamp(1.75rem,3.4vw,2.4rem)] leading-none font-semibold tracking-tight tabular-nums ${tint === "alarm" ? "text-alarm" : ""}`}>{value}</p><p className="mt-2 text-[15px]">{note}</p></div>
+    <div className={`grid content-between gap-5 rounded-xl p-5 text-white ${alarm ? "bg-[#9c1c34]" : "bg-card"}`}>
+      <div className="flex items-center justify-between gap-2"><span className="font-medium">{label}</span><span aria-hidden className={alarm ? "" : "text-bright"}>{icon}</span></div>
+      <div><p className="text-[clamp(1.7rem,3.2vw,2.3rem)] leading-none font-semibold tabular-nums">{value}</p><p className={`mt-2.5 text-[15px] ${alarm ? "" : "text-[#cdd3f7]"}`}>{note}</p></div>
     </div>
   );
 }

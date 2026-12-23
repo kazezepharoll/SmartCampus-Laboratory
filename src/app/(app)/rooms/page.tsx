@@ -23,7 +23,7 @@ export default async function Rooms() {
   ]);
   const types = ROOM_TYPES.map((x) => ({ value: x, label: x }));
   return (
-    <Page title="Rooms">
+    <Page photo="bench" title="Rooms">
       {(manage || request) && (
         <div className="flex flex-wrap items-start gap-4">
           {manage && <Expand label="Add a room"><ActionForm action={createRoom} submit="Add room"><div className="grid gap-5 sm:grid-cols-2"><Field label="Room number" name="number" placeholder="L107" maxLength={20} required /><Field label="Name" name="name" maxLength={60} required /><SelectField label="Type" name="type" options={types} /><Field label="Capacity" name="capacity" type="number" min={1} max={1000} required /><SelectField label="Laboratory" name="labId" empty="None" options={labs.map((l) => ({ value: l.id, label: l.name }))} /></div></ActionForm></Expand>}

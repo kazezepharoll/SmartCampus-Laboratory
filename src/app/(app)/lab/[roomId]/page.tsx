@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { addBoard, removeBoard, setLimits, testFault } from "@/actions/rooms";
 import { ActionButton, ActionForm, Field } from "@/components/form";
+import { photoFor } from "@/components/photo";
 import { RoomHistory } from "@/components/history";
 import { RoomLive } from "@/components/live-lab";
 import { Expand, Page, Row, Rows, Section } from "@/components/ui";
@@ -25,7 +26,7 @@ export default async function RoomPage({ params }: { params: Promise<{ roomId: s
   const db = await getDb();
   const [history, boards] = await Promise.all([roomHistory(roomId, 24), manage ? db.select().from(t.boards).where(eq(t.boards.roomId, roomId)) : []]);
   return (
-    <Page title={room.name} back={{ href: "/lab", label: "Live lab" }} intro={`${room.number}, ${room.type.toLowerCase()} for ${room.capacity} people${room.open ? "" : ". Closed for booking"}.`}>
+    <Page photo={photoFor(`${room.name} ${room.type}`, room.id)} title={room.name} back={{ href: "/lab", label: "Live lab" }} intro={`${room.number}, ${room.type.toLowerCase()} for ${room.capacity} people${room.open ? "" : ". Closed for booking"}.`}>
       <RoomLive initial={lab} roomId={roomId} control={can(user.role, "devices.control")} />
       <Section title="History"><RoomHistory roomId={roomId} initial={history} limits={Object.fromEntries(room.devices.map((d) => [d.type, d.maxOk]))} /></Section>
       {manage && (

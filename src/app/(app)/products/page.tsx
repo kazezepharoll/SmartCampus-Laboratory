@@ -19,7 +19,7 @@ export default async function Products() {
     write ? db.select().from(t.projects).orderBy(asc(t.projects.title)) : [],
   ]);
   return (
-    <Page title="Products" intro="What the lab's projects have produced.">
+    <Page photo="pipette" title="Products" intro="What the lab's projects have produced.">
       {write && <Expand label="Add a product"><ActionForm action={createProduct} submit="Add product"><Field label="Name" name="name" maxLength={100} required /><Field label="Description" name="description" as="textarea" maxLength={2000} required /><SelectField label="Project" name="projectId" empty="No project" options={projects.map((p) => ({ value: p.id, label: p.title }))} /><FileField /></ActionForm></Expand>}
       {rows.length ? <Rows>{rows.map(({ x, project, owner }) => (
         <Row key={x.id}><div className="flex flex-wrap justify-between gap-3">

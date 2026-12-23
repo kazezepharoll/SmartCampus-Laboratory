@@ -2,6 +2,8 @@
 export const site = {
   name: "Smart Campus Lab",
   institution: "Cavendish University Zambia",
+  /** The headline on the home page. */
+  headline: "Cavendish Smart Campus Laboratory",
   timeZone: "Africa/Lusaka",
   /** Zambia has no daylight saving, so a fixed offset is safe for parsing form input. */
   utcOffset: "+02:00",

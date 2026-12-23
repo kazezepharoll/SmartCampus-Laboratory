@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function News() {
   const posts = await (await getDb()).select().from(t.posts).where(eq(t.posts.published, true)).orderBy(desc(t.posts.createdAt)).limit(100);
   return (
-    <Page title="News and publications">
+    <Page photo="scientists" title="News and publications">
       {posts.length === 0 && <Empty>Nothing published yet.</Empty>}
       {posts.map((post) => (
         <article key={post.id} className="panel grid gap-2 p-6 sm:p-8">

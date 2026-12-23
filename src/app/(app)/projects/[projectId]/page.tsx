@@ -30,7 +30,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
   // Campus-local date for the date input.
   const due = p.dueOn ? new Date(p.dueOn.getTime() + 2 * 3600_000).toISOString().slice(0, 10) : "";
   return (
-    <Page title={p.title} back={{ href: "/projects", label: "Projects" }}>
+    <Page photo="scientists" title={p.title} back={{ href: "/projects", label: "Projects" }}>
       <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
         <p className="max-w-[68ch] text-lg whitespace-pre-line">{p.summary}</p>
         <Sheet className="p-6"><dl className="grid grid-cols-[7rem_1fr] gap-y-2.5 [&_dt]:text-soft"><dt>Status</dt><dd><StatusTag status={p.status} /></dd><dt>Team</dt><dd>{row.team ?? "None"}</dd><dt>Lead</dt><dd>{row.lead ?? "None"}</dd><dt>Laboratory</dt><dd>{row.lab ?? "None"}</dd><dt>Due</dt><dd>{p.dueOn ? fmtDate(p.dueOn) : "Not set"}</dd><dt>Progress</dt><dd><Progress value={p.progress} /></dd></dl></Sheet>

@@ -9,7 +9,7 @@ import { getDb, schema as t } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { labPower, labSnapshot, proposalScope } from "@/lib/queries";
 import { can } from "@/lib/roles";
-import { campusClock, fmtDateTime } from "@/lib/site";
+import { fmtDateTime } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -36,13 +36,13 @@ export default async function Dashboard() {
       return list;
     })(),
   ]);
-  const { hour } = campusClock(new Date());
-  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const waiting = tasks.reduce((n, x) => n + x.n, 0);
   return (
-    <Page title={`${greeting}, ${user.name}`}>
+    <Page hero title={`Welcome, ${user.name}`} intro={waiting ? `${waiting === 1 ? "One thing is" : `${waiting} things are`} waiting for you today.` : "You're up to date. Here is how the laboratory is doing."}
+      action={<><Link href="/lab" className="btn-hero">Open the live lab</Link>{can(user.role, "bookings.create") && <Link href="/bookings" className="btn-hero">Book a room</Link>}</>}>
       {tasks.length > 0 && (
         <Section title="Waiting for you">
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tasks.map((x) => <li key={x.href}><Link href={x.href} className="panel flex items-center gap-4 p-4 hover:bg-well"><span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-lamp text-xl font-semibold text-on-lit tabular-nums">{x.n}</span><span className="flex-1 font-medium">{x.label}</span><ArrowRight size={20} aria-hidden className="text-soft" /></Link></li>)}</ul>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tasks.map((x) => <li key={x.href}><Link href={x.href} className="panel flex items-center gap-4 p-4 hover:bg-well"><span className="inline-flex size-12 shrink-0 items-center justify-center rounded-lg bg-action text-xl font-semibold text-on-action tabular-nums">{x.n}</span><span className="flex-1 font-medium">{x.label}</span><ArrowRight size={20} aria-hidden className="text-soft" /></Link></li>)}</ul>
         </Section>
       )}
       <LabOverview initial={snapshot} control={can(user.role, "devices.control")} planOnly />

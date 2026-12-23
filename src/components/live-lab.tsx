@@ -44,7 +44,7 @@ function AlertRows({ rooms, control }: { rooms: LabRoom[]; control: boolean }) {
   return (
     <ul className="grid gap-3">
       {rooms.flatMap((r) => r.alerts.map((a) => (
-        <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl bg-danger px-5 py-4">
+        <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-danger px-5 py-4">
           <TriangleAlert size={22} className="shrink-0 text-alarm" aria-hidden />
           <p className="min-w-0 flex-1 basis-60"><Link href={`/lab/${r.id}`} className="font-semibold underline underline-offset-3">{r.name}</Link>: {a.message}. Since {fmtTime(a.openedAt)}.</p>
           {a.acknowledged ? <Tag>Acknowledged</Tag> : control ? <ActionButton action={acknowledgeAlert} values={{ alertId: a.id }} label="Acknowledge" className="btn-quiet !bg-panel" /> : null}
@@ -65,10 +65,10 @@ function Summary({ rooms }: { rooms: LabRoom[] }) {
   const watts = total(power);
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-      <Tile tint={hottest ? "alarm" : "warm"} icon={<Thermometer size={22} />} label="Temperature" value={temps.length ? `${(total(temps) / temps.length).toFixed(1)}°` : "None"} note={hottest ? `Average. ${hottest.name} is at ${value(hottest, "temperature").toFixed(1)}°` : "Average of all rooms"} />
-      <Tile tint={stale ? "alarm" : "air"} icon={<Wind size={22} />} label="CO₂" value={worst ? `${Math.round(worst.value)}` : "None"} note={worst ? `ppm at most, in ${worst.room.name}` : "No sensors"} />
-      <Tile tint="power" icon={<Zap size={22} />} label="Power" value={watts >= 1000 ? `${(watts / 1000).toFixed(1)} kW` : `${Math.round(watts)} W`} note={lit === 0 ? "All lights off" : `Lights on in ${lit} ${lit === 1 ? "room" : "rooms"}`} />
-      <Tile tint="people" icon={<Users size={22} />} label="People" value={String(Math.round(total(people)))} note={`In ${people.filter((x) => x.value > 0).length} of ${rooms.length} rooms`} />
+      <Tile alarm={!!hottest} icon={<Thermometer size={22} />} label="Temperature" value={temps.length ? `${(total(temps) / temps.length).toFixed(1)}°` : "None"} note={hottest ? `Average. ${hottest.name} is at ${value(hottest, "temperature").toFixed(1)}°` : "Average of all rooms"} />
+      <Tile alarm={stale} icon={<Wind size={22} />} label="CO₂" value={worst ? `${Math.round(worst.value)}` : "None"} note={worst ? `ppm at most, in ${worst.room.name}` : "No sensors"} />
+      <Tile icon={<Zap size={22} />} label="Power" value={watts >= 1000 ? `${(watts / 1000).toFixed(1)} kW` : `${Math.round(watts)} W`} note={lit === 0 ? "All lights off" : `Lights on in ${lit} ${lit === 1 ? "room" : "rooms"}`} />
+      <Tile icon={<Users size={22} />} label="People" value={String(Math.round(total(people)))} note={`In ${people.filter((x) => x.value > 0).length} of ${rooms.length} rooms`} />
     </div>
   );
 }
@@ -106,13 +106,12 @@ export function LabOverview({ initial, control, planOnly = false }: { initial: L
   );
 }
 
-const tints = { temperature: "warm", humidity: "people", co2: "air", power: "power", occupancy: "people" } as const;
 const icons = { temperature: Thermometer, humidity: Droplets, co2: Wind, power: Zap, occupancy: Users };
 
 function Control({ icon, title, state, children }: { icon: React.ReactNode; title: string; state: string; children?: React.ReactNode }) {
   return (
     <div className="flex items-center gap-4 py-4">
-      <span aria-hidden className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-well">{icon}</span>
+      <span aria-hidden className="inline-flex size-12 shrink-0 items-center justify-center rounded-lg bg-well">{icon}</span>
       <div className="min-w-0 flex-1"><p className="font-semibold">{title}</p><p className="text-[15px] text-soft">{state}</p></div>
       {children}
     </div>
@@ -135,7 +134,7 @@ export function RoomLive({ initial, roomId, control }: { initial: LabSnapshot; r
               const d = get(type);
               if (!d) return null;
               const Icon = icons[type];
-              return <div key={d.id} className="grid last:col-span-2"><Tile tint={room.alerts.some((a) => a.type === type) ? "alarm" : tints[type]} icon={<Icon size={22} />} label={deviceInfo[type].label} value={d.offline ? "Offline" : fmtReading(type, d.value)} note={d.offline ? "The board has stopped reporting" : d.simulated ? "Simulated" : "From the board"} /></div>;
+              return <div key={d.id} className="grid last:col-span-2"><Tile alarm={room.alerts.some((a) => a.type === type)} icon={<Icon size={22} />} label={deviceInfo[type].label} value={d.offline ? "Offline" : fmtReading(type, d.value)} note={d.offline ? "The board has stopped reporting" : d.simulated ? "Simulated" : "From the board"} /></div>;
             })}
           </div>
           <div className="px-2"><Freshness at={lab.at} failed={failed} /></div>

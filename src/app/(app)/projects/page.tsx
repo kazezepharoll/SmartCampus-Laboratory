@@ -23,7 +23,7 @@ export default async function Projects() {
     create ? db.select({ id: t.users.id, name: t.users.name }).from(t.users).where(and(eq(t.users.active, true), manager ? eq(t.users.teamId, user.teamId ?? 0) : undefined)).orderBy(asc(t.users.name)) : [],
   ]);
   return (
-    <Page title="Projects" intro="An approved proposal becomes a project automatically.">
+    <Page photo="scientists" title="Projects" intro="An approved proposal becomes a project automatically.">
       {create && (
         <Expand label="New project"><ActionForm action={createProject} submit="Create project">
           <Field label="Title" name="title" maxLength={160} required /><Field label="Summary" name="summary" as="textarea" maxLength={2000} required />
