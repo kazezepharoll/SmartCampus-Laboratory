@@ -1,0 +1,48 @@
+@import "@fontsource-variable/archivo/wdth.css";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #12204a;
+  --color-soft: #50608a;
+  --color-blueprint: #16357f;
+  --color-blueprint-deep: #102966;
+  --color-draft: #a9c0f2;
+  --color-sheet: #f3f6fb;
+  --color-line: #d3dcec;
+  --color-action: #2456c7;
+  --color-lamp: #ffcb45;
+  --color-alarm: #b8242f;
+  --color-fine: #17704f;
+  --color-caution: #8a5a00;
+}
+
+@layer base {
+  html { color: var(--color-ink); background: var(--color-sheet); }
+  h1, h2, h3 { font-stretch: 112%; font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+  a, button, input, select, textarea, summary { outline-offset: 2px; }
+  :focus-visible { outline: 2.5px solid var(--color-action); }
+  .on-blueprint :focus-visible { outline-color: var(--color-lamp); }
+  button, summary, select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.55; }
+  /* let grid children shrink, so wide plans and tables scroll inside their own box */
+  .grid > * { min-width: 0; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+  .field { @apply w-full rounded-sm border border-[#93a3c4] bg-white px-3 py-2 text-[15px] text-ink; }
+  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-sm bg-action px-4 py-2 text-[15px] font-semibold text-white hover:bg-blueprint; }
+  .btn-quiet { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-sm border border-[#93a3c4] bg-white px-3 py-1.5 text-sm font-semibold text-ink hover:border-action hover:text-action; }
+  .btn-danger { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-sm border border-[#93a3c4] bg-white px-3 py-1.5 text-sm font-semibold text-alarm hover:border-alarm; }
+  .link { @apply font-medium text-action underline decoration-1 underline-offset-3 hover:text-blueprint; }
+  .blueprint-grid {
+    background-color: var(--color-blueprint);
+    background-image: linear-gradient(rgb(169 192 242 / 0.09) 1px, transparent 1px), linear-gradient(90deg, rgb(169 192 242 / 0.09) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
+
+.door-leaf, .room-fill { transition: transform 0.35s ease, fill 0.25s ease; }
+@media (prefers-reduced-motion: reduce) { .door-leaf, .room-fill { transition: none; } }
