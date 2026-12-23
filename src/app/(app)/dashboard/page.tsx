@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { and, asc, count, desc, eq, gt, inArray } from "drizzle-orm";
+import { ArrowRight } from "lucide-react";
+import { Chart } from "@/components/history";
 import { LabOverview } from "@/components/live-lab";
-import { Empty, Page, Progress, Row, Rows, Section, StatusTag } from "@/components/ui";
+import { Empty, Page, Progress, Row, Rows, Section, Sheet, StatusTag } from "@/components/ui";
 import { getDb, schema as t } from "@/db";
 import { requireUser } from "@/lib/auth";
-import { labSnapshot, proposalScope } from "@/lib/queries";
+import { labPower, labSnapshot, proposalScope } from "@/lib/queries";
 import { can } from "@/lib/roles";
-import { fmtDateTime } from "@/lib/site";
+import { campusClock, fmtDateTime } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -17,8 +19,9 @@ export default async function Dashboard() {
   const lead = user.role === "director" || user.role === "vice_rector" || user.role === "ministerial_agent" ? undefined
     : user.teamId ? eq(t.projects.teamId, user.teamId) : eq(t.projects.leadId, user.id);
   const wide = can(user.role, "bookings.approve");
-  const [snapshot, projects, bookings, tasks] = await Promise.all([
+  const [snapshot, power, projects, bookings, tasks] = await Promise.all([
     labSnapshot(user),
+    labPower(),
     db.select().from(t.projects).where(and(eq(t.projects.status, "active"), lead)).orderBy(desc(t.projects.createdAt)).limit(5),
     db.select({ booking: t.bookings, room: t.rooms.name, person: t.users.name }).from(t.bookings).innerJoin(t.rooms, eq(t.rooms.id, t.bookings.roomId)).innerJoin(t.users, eq(t.users.id, t.bookings.userId))
       .where(and(gt(t.bookings.endsAt, new Date()), inArray(t.bookings.status, ["pending", "approved"]), wide ? undefined : eq(t.bookings.userId, user.id))).orderBy(asc(t.bookings.startsAt)).limit(5),
@@ -33,21 +36,24 @@ export default async function Dashboard() {
       return list;
     })(),
   ]);
+  const { hour } = campusClock(new Date());
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   return (
-    <Page title={`Hello, ${user.name}`}>
+    <Page title={`${greeting}, ${user.name}`}>
       {tasks.length > 0 && (
         <Section title="Waiting for you">
-          <ul className="flex flex-wrap gap-3">{tasks.map((x) => <li key={x.href}><Link href={x.href} className="flex items-baseline gap-2 border-l-4 border-lamp bg-white px-4 py-3 hover:bg-[#fff8e2]"><strong className="text-xl tabular-nums">{x.n}</strong>{x.label}</Link></li>)}</ul>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tasks.map((x) => <li key={x.href}><Link href={x.href} className="panel flex items-center gap-4 p-4 hover:bg-well"><span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-lamp text-xl font-semibold text-on-lit tabular-nums">{x.n}</span><span className="flex-1 font-medium">{x.label}</span><ArrowRight size={20} aria-hidden className="text-soft" /></Link></li>)}</ul>
         </Section>
       )}
       <LabOverview initial={snapshot} control={can(user.role, "devices.control")} planOnly />
+      {power.length > 1 && <Sheet><Chart type="power" title="Power used by the whole lab, last 24 hours" points={power} hours={24} /></Sheet>}
       <div className="grid gap-9 lg:grid-cols-2">
         {can(user.role, "bookings.create") && (
-          <Section title={wide ? "Next bookings" : "Your next bookings"} aside={<Link href="/bookings" className="link text-sm">All bookings</Link>}>
-            {bookings.length ? <Rows>{bookings.map(({ booking: b, room, person }) => <Row key={b.id}><div className="flex justify-between gap-3"><div><p className="font-semibold">{room}</p><p className="text-sm text-soft">{fmtDateTime(b.startsAt)}, {wide ? person : b.purpose}</p></div><div><StatusTag status={b.status} /></div></div></Row>)}</Rows> : <Empty>Nothing booked. <Link href="/bookings" className="link">Book a room</Link>.</Empty>}
+          <Section title={wide ? "Next bookings" : "Your next bookings"} aside={<Link href="/bookings" className="link">All bookings</Link>}>
+            {bookings.length ? <Rows>{bookings.map(({ booking: b, room, person }) => <Row key={b.id}><div className="flex justify-between gap-3"><div><p className="font-semibold">{room}</p><p className="text-[15px] text-soft">{fmtDateTime(b.startsAt)}, {wide ? person : b.purpose}</p></div><div><StatusTag status={b.status} /></div></div></Row>)}</Rows> : <Empty>Nothing booked. <Link href="/bookings" className="link">Book a room</Link>.</Empty>}
           </Section>
         )}
-        <Section title="Active projects" aside={<Link href="/projects" className="link text-sm">All projects</Link>}>
+        <Section title="Active projects" aside={<Link href="/projects" className="link">All projects</Link>}>
           {projects.length ? <Rows>{projects.map((p) => <Row key={p.id}><Link href={`/projects/${p.id}`} className="link">{p.title}</Link><div className="mt-2"><Progress value={p.progress} /></div></Row>)}</Rows> : <Empty>No active projects here yet.</Empty>}
         </Section>
       </div>

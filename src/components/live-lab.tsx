@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { TriangleAlert } from "lucide-react";
+import { DoorClosed, DoorOpen, Droplets, Lightbulb, Snowflake, Sparkles, Thermometer, TriangleAlert, Users, Wind, Zap } from "lucide-react";
 import { acknowledgeAlert, setAutoMode, setSetpoint, switchDevice } from "@/actions/rooms";
-import { deviceInfo, fmtReading, isSensor, type DeviceType } from "@/lib/devices";
+import { deviceInfo, fmtReading, type DeviceType } from "@/lib/devices";
 import type { LabRoom, LabSnapshot } from "@/lib/queries";
 import { fmtTime } from "@/lib/site";
 import { FloorPlan } from "./floor-plan";
 import { ActionButton, ActionForm, Field } from "./form";
-import { Empty, Row, Rows, Sheet, Table, Tag } from "./ui";
+import { Empty, Section, Sheet, Table, Tag, Tile } from "./ui";
 
 const value = (room: LabRoom, type: DeviceType) => room.devices.find((d) => d.type === type)?.value ?? 0;
 
@@ -42,17 +42,34 @@ const Freshness = ({ at, failed }: { at: string; failed: boolean }) => (
 
 function AlertRows({ rooms, control }: { rooms: LabRoom[]; control: boolean }) {
   return (
-    <Rows>
+    <ul className="grid gap-3">
       {rooms.flatMap((r) => r.alerts.map((a) => (
-        <Row key={a.id}>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <TriangleAlert size={20} className="shrink-0 text-alarm" aria-hidden />
-            <p className="min-w-0 flex-1 basis-60"><Link href={`/lab/${r.id}`} className="link">{r.name}</Link>: {a.message}. <span className="text-soft">Since {fmtTime(a.openedAt)}.</span></p>
-            {a.acknowledged ? <Tag>Acknowledged</Tag> : control ? <ActionButton action={acknowledgeAlert} values={{ alertId: a.id }} label="Acknowledge" /> : null}
-          </div>
-        </Row>
+        <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl bg-danger px-5 py-4">
+          <TriangleAlert size={22} className="shrink-0 text-alarm" aria-hidden />
+          <p className="min-w-0 flex-1 basis-60"><Link href={`/lab/${r.id}`} className="font-semibold underline underline-offset-3">{r.name}</Link>: {a.message}. Since {fmtTime(a.openedAt)}.</p>
+          {a.acknowledged ? <Tag>Acknowledged</Tag> : control ? <ActionButton action={acknowledgeAlert} values={{ alertId: a.id }} label="Acknowledge" className="btn-quiet !bg-panel" /> : null}
+        </li>
       )))}
-    </Rows>
+    </ul>
+  );
+}
+
+/** The whole lab in four numbers. */
+function Summary({ rooms }: { rooms: LabRoom[] }) {
+  const live = (type: DeviceType) => rooms.flatMap((r) => r.devices.filter((d) => d.type === type && !d.offline).map((d) => ({ room: r, value: d.value })));
+  const temps = live("temperature"), air = live("co2"), power = live("power"), people = live("occupancy");
+  const worst = air.reduce<(typeof air)[number] | null>((m, x) => (!m || x.value > m.value ? x : m), null);
+  const total = (list: { value: number }[]) => list.reduce((n, x) => n + x.value, 0);
+  const hottest = rooms.find((r) => r.alerts.some((a) => a.type === "temperature")), stale = rooms.some((r) => r.alerts.some((a) => a.type === "co2"));
+  const lit = rooms.filter((r) => value(r, "light") === 1).length;
+  const watts = total(power);
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <Tile tint={hottest ? "alarm" : "warm"} icon={<Thermometer size={22} />} label="Temperature" value={temps.length ? `${(total(temps) / temps.length).toFixed(1)}°` : "None"} note={hottest ? `Average. ${hottest.name} is at ${value(hottest, "temperature").toFixed(1)}°` : "Average of all rooms"} />
+      <Tile tint={stale ? "alarm" : "air"} icon={<Wind size={22} />} label="CO₂" value={worst ? `${Math.round(worst.value)}` : "None"} note={worst ? `ppm at most, in ${worst.room.name}` : "No sensors"} />
+      <Tile tint="power" icon={<Zap size={22} />} label="Power" value={watts >= 1000 ? `${(watts / 1000).toFixed(1)} kW` : `${Math.round(watts)} W`} note={lit === 0 ? "All lights off" : `Lights on in ${lit} ${lit === 1 ? "room" : "rooms"}`} />
+      <Tile tint="people" icon={<Users size={22} />} label="People" value={String(Math.round(total(people)))} note={`In ${people.filter((x) => x.value > 0).length} of ${rooms.length} rooms`} />
+    </div>
   );
 }
 
@@ -61,15 +78,15 @@ export function LabOverview({ initial, control, planOnly = false }: { initial: L
   const alerting = lab.rooms.filter((r) => r.alerts.length);
   if (!lab.rooms.length) return <Empty>No rooms yet. An administrator can add the first one under Rooms.</Empty>;
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-2">
+    <div className="grid gap-8">
+      <Summary rooms={lab.rooms} />
+      {alerting.length > 0 && <section aria-label="Open alerts"><AlertRows rooms={alerting} control={control} /></section>}
+      <div className="grid gap-3">
         <FloorPlan width={lab.width} height={lab.height} rooms={lab.rooms.map((r) => ({ id: r.id, number: r.number, name: r.name, box: r.box, closed: !r.open, lit: value(r, "light") === 1, locked: value(r, "lock") === 1, temperature: value(r, "temperature"), people: value(r, "occupancy"), alert: r.alerts.length > 0 }))} />
-        <div className="flex flex-wrap justify-between gap-x-6 gap-y-1"><p className="text-sm text-soft">Yellow rooms have their lights on. An open door is unlocked.</p><Freshness at={lab.at} failed={failed} /></div>
+        <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-2"><p className="text-sm text-soft">Rooms glow when their lights are on.<span className="hidden sm:inline"> An open door is unlocked.</span></p><Freshness at={lab.at} failed={failed} /></div>
       </div>
-      {alerting.length > 0 && <section><h2 className="mb-3 text-lg">Open alerts</h2><AlertRows rooms={alerting} control={control} /></section>}
       {!planOnly && (
-        <section>
-          <h2 className="mb-3 text-lg">All readings</h2>
+        <Section title="All readings">
           <Table head={["Room", "Temperature", "Humidity", "CO₂", "Power", "People", "Source"]}>
             {lab.rooms.map((r) => (
               <tr key={r.id}>
@@ -83,61 +100,55 @@ export function LabOverview({ initial, control, planOnly = false }: { initial: L
               </tr>
             ))}
           </Table>
-        </section>
+        </Section>
       )}
     </div>
   );
 }
 
-const states: Record<string, [string, string, string, string]> = {
-  // [state when 0, state when 1, button when 0, button when 1]
-  light: ["Off", "On", "Turn on", "Turn off"],
-  ac: ["Off", "Cooling", "Turn on", "Turn off"],
-  lock: ["Unlocked", "Locked", "Lock", "Unlock"],
-};
+const tints = { temperature: "warm", humidity: "people", co2: "air", power: "power", occupancy: "people" } as const;
+const icons = { temperature: Thermometer, humidity: Droplets, co2: Wind, power: Zap, occupancy: Users };
+
+function Control({ icon, title, state, children }: { icon: React.ReactNode; title: string; state: string; children?: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-4 py-4">
+      <span aria-hidden className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-well">{icon}</span>
+      <div className="min-w-0 flex-1"><p className="font-semibold">{title}</p><p className="text-[15px] text-soft">{state}</p></div>
+      {children}
+    </div>
+  );
+}
 
 export function RoomLive({ initial, roomId, control }: { initial: LabSnapshot; roomId: number; control: boolean }) {
   const { lab, failed } = useLab(initial);
   const room = lab.rooms.find((r) => r.id === roomId);
   if (!room) return <Empty>This room was removed.</Empty>;
-  const ac = room.devices.find((d) => d.type === "ac");
+  const get = (type: DeviceType) => room.devices.find((d) => d.type === type);
+  const light = get("light"), ac = get("ac"), lock = get("lock");
   return (
     <div className="grid gap-6">
       {room.alerts.length > 0 && <AlertRows rooms={[room]} control={control} />}
       <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
-        <Sheet className="grid content-start">
-          <dl className="grid grid-cols-2 sm:grid-cols-3">
-            {room.devices.filter((d) => isSensor(d.type)).map((d) => {
-              const bad = room.alerts.some((a) => a.type === d.type);
-              return (
-                <div key={d.id} className="border-b border-line p-4">
-                  <dt className="text-sm text-soft">{deviceInfo[d.type].label}</dt>
-                  <dd className={`mt-1 text-2xl font-semibold tabular-nums ${bad ? "text-alarm" : ""}`}>{d.offline ? "Offline" : fmtReading(d.type, d.value)}</dd>
-                  <dd className="mt-1 text-sm text-soft">{d.simulated ? "Simulated" : "From board"}</dd>
-                </div>
-              );
+        <div className="grid gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            {(["temperature", "co2", "humidity", "power", "occupancy"] as const).map((type) => {
+              const d = get(type);
+              if (!d) return null;
+              const Icon = icons[type];
+              return <div key={d.id} className="grid last:col-span-2"><Tile tint={room.alerts.some((a) => a.type === type) ? "alarm" : tints[type]} icon={<Icon size={22} />} label={deviceInfo[type].label} value={d.offline ? "Offline" : fmtReading(type, d.value)} note={d.offline ? "The board has stopped reporting" : d.simulated ? "Simulated" : "From the board"} /></div>;
             })}
-          </dl>
-          <div className="px-4 py-3"><Freshness at={lab.at} failed={failed} /></div>
-        </Sheet>
-        <Sheet className="divide-y divide-line">
-          {room.devices.filter((d) => !isSensor(d.type)).map((d) => {
-            const allowed = control || (d.type === "lock" && room.mayUnlock);
-            const [off, on, turnOn, turnOff] = states[d.type];
-            return (
-              <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
-                <div><p className="font-semibold">{deviceInfo[d.type].label}</p><p className="text-sm text-soft">{d.value ? on : off}</p></div>
-                {allowed && <ActionButton key={d.value} action={switchDevice} values={{ deviceId: d.id, value: d.value ? 0 : 1 }} label={d.value ? turnOff : turnOn} />}
-              </div>
-            );
-          })}
-          <div className="flex flex-wrap items-center justify-between gap-2 p-4">
-            <div className="min-w-0 flex-1 basis-48"><p className="font-semibold">Automatic control</p><p className="text-sm text-soft">{room.autoMode ? "On. Lights follow people and cooling follows temperature. Using a switch turns this off." : "Off. Lights and cooling stay as you set them."}</p></div>
-            {control && <ActionButton action={setAutoMode} values={{ roomId: room.id, on: String(!room.autoMode) }} label={room.autoMode ? "Turn off" : "Turn on"} />}
           </div>
-          {control && ac && (
-            <div className="p-4"><ActionForm action={setSetpoint} submit="Set target" keep><input type="hidden" name="deviceId" value={ac.id} /><Field label="Cooling target (°C)" name="setpoint" type="number" min={16} max={30} step={0.5} defaultValue={ac.setpoint ?? 24} required /></ActionForm></div>
-          )}
+          <div className="px-2"><Freshness at={lab.at} failed={failed} /></div>
+        </div>
+        <Sheet className="px-6 py-3">
+          <h2 className="pt-3 text-xl">Controls</h2>
+          <div className="divide-y divide-line">
+            {light && <Control icon={<Lightbulb size={22} />} title="Lights" state={light.value ? "On" : "Off"}>{control && <ActionButton action={switchDevice} values={{ deviceId: light.id, value: light.value ? 0 : 1 }} label="Lights" switchOn={light.value === 1} />}</Control>}
+            {ac && <Control icon={<Snowflake size={22} />} title="Air conditioning" state={ac.value ? `Cooling to ${ac.setpoint}°C` : "Off"}>{control && <ActionButton action={switchDevice} values={{ deviceId: ac.id, value: ac.value ? 0 : 1 }} label="Air conditioning" switchOn={ac.value === 1} />}</Control>}
+            <Control icon={<Sparkles size={22} />} title="Automatic" state={room.autoMode ? "Follows people and temperature until you use a switch" : "Off. Everything stays as you set it"}>{control && <ActionButton action={setAutoMode} values={{ roomId: room.id, on: String(!room.autoMode) }} label="Automatic control" switchOn={room.autoMode} />}</Control>
+            {lock && <Control icon={lock.value ? <DoorClosed size={22} /> : <DoorOpen size={22} />} title="Door" state={lock.value ? "Locked" : "Unlocked"}>{room.mayUnlock && <ActionButton action={switchDevice} values={{ deviceId: lock.id, value: lock.value ? 0 : 1 }} label={lock.value ? "Unlock" : "Lock"} />}</Control>}
+            {control && ac && <div className="py-5"><ActionForm action={setSetpoint} submit="Set" keep className="grid-cols-[1fr_auto] items-end"><input type="hidden" name="deviceId" value={ac.id} /><Field label="Cooling target (°C)" name="setpoint" type="number" min={16} max={30} step={0.5} defaultValue={ac.setpoint ?? 24} required /></ActionForm></div>}
+          </div>
         </Sheet>
       </div>
     </div>

@@ -12,31 +12,33 @@ export default async function Home() {
   const db = await getDb();
   const labs = await db.select({ id: t.labs.id, name: t.labs.name, description: t.labs.description, rooms: count(t.rooms.id) }).from(t.labs).leftJoin(t.rooms, eq(t.rooms.labId, t.labs.id)).groupBy(t.labs.id).orderBy(asc(t.labs.id));
   return (
-    <>
-      <section className="blueprint-grid on-blueprint text-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-12 pb-10 sm:px-8 sm:pt-16">
-          <div className="grid items-end gap-5 lg:grid-cols-[3fr_2fr]">
-            <h1 className="text-[clamp(2.1rem,5.2vw,3.9rem)] leading-[1.04]" style={{ fontStretch: "122%", fontWeight: 700 }}>The university laboratory that tells you how it&rsquo;s doing</h1>
-            <p className="max-w-[52ch] text-lg text-[#dbe6ff]">Check conditions in every room, book a space, and follow a project from proposal to product at {site.institution}.</p>
-          </div>
-          <DemoPlan />
+    <div className="mx-auto max-w-6xl px-4 sm:px-8">
+      <section className="pt-12 sm:pt-20">
+        <h1 className="text-[clamp(2.6rem,7.2vw,5.25rem)] leading-[1.02] !tracking-[-0.04em]">See every room.<br />Book the one you need.</h1>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
+          <p className="max-w-[46ch] text-lg text-soft">{site.name} shows live conditions in the laboratories of {site.institution}, and keeps bookings and research projects in one place.</p>
+          <Link href="/login" className="btn !min-h-13 !px-7 text-lg">Sign in</Link>
         </div>
+        <div className="mt-10"><DemoPlan /></div>
+      </section>
+      <section className="grid gap-4 pt-20 lg:grid-cols-3">
+        <div className="rounded-3xl bg-air p-7"><h2 className="text-2xl">Know before you go</h2><p className="mt-3">Temperature, air quality and how busy each room is, updated every few seconds.</p></div>
+        <div className="rounded-3xl bg-power p-7"><h2 className="text-2xl">Waste less power</h2><p className="mt-3">Lights and cooling can switch themselves off when a room is empty.</p></div>
+        <div className="rounded-3xl bg-people p-7"><h2 className="text-2xl">Follow the research</h2><p className="mt-3">A proposal gets reviewed, becomes a project, and its products and reports stay with it.</p></div>
       </section>
       {labs.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-8">
-          <h2 className="text-2xl">Laboratories</h2>
-          <dl className="mt-5 border-t border-ink">
+        <section className="grid gap-6 pt-20 pb-12 lg:grid-cols-[1fr_2fr]">
+          <div><h2 className="text-3xl">Laboratories</h2><p className="mt-3 text-soft">Need an account or want to visit? <Link href="/contact" className="link">Contact the lab</Link>.</p></div>
+          <dl className="panel divide-y divide-line px-6 sm:px-8">
             {labs.map((lab) => (
-              <div key={lab.id} className="grid gap-x-8 gap-y-1 border-b border-line py-5 sm:grid-cols-[14rem_1fr_6rem]">
-                <dt className="text-lg font-semibold">{lab.name}</dt>
-                <dd className="max-w-[62ch] text-soft">{lab.description}</dd>
-                <dd className="text-soft sm:text-right">{lab.rooms} {lab.rooms === 1 ? "room" : "rooms"}</dd>
+              <div key={lab.id} className="py-6">
+                <dt className="flex items-baseline justify-between gap-4 text-xl font-semibold tracking-tight">{lab.name}<span className="text-[15px] font-normal tracking-normal text-soft">{lab.rooms} {lab.rooms === 1 ? "room" : "rooms"}</span></dt>
+                <dd className="mt-1 text-soft">{lab.description}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-8">Need an account or want to visit? <Link href="/contact" className="link">Contact the lab</Link>.</p>
         </section>
       )}
-    </>
+    </div>
   );
 }

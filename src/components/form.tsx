@@ -1,30 +1,17 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { useId, useRef, useState } from "react";
 import type { Result } from "@/lib/action";
+import { toast } from "./toast";
 
 type Action = (previous: Result, form: FormData) => Promise<Result>;
-
-function Submit({ label, className, confirm }: { label: React.ReactNode; className: string; confirm?: string }) {
-  const { pending } = useFormStatus();
-  const [asking, setAsking] = useState(false);
-  if (confirm && !asking) return <button type="button" className={className} onClick={() => setAsking(true)}>{label}</button>;
-  return (
-    <span className="inline-flex flex-wrap items-center gap-2">
-      {confirm && <span className="text-sm">{confirm}</span>}
-      <button type="submit" className={className} disabled={pending} aria-busy={pending}>{label}</button>
-      {confirm && <button type="button" className="btn-quiet" onClick={() => setAsking(false)}>Keep</button>}
-    </span>
-  );
-}
 
 function Message({ result }: { result: Result }) {
   if (!result.error && !result.ok) return null;
   return (
     <div role={result.error ? "alert" : "status"} className={`text-sm font-medium ${result.error ? "text-alarm" : "text-fine"}`}>
       {result.error ?? result.ok}
-      {result.secret && <code className="mt-2 block w-full rounded-sm border border-line bg-sheet p-2 text-sm break-all text-ink select-all">{result.secret}</code>}
+      {result.secret && <code className="mt-2 block w-full rounded-xl bg-well p-3 text-sm break-all text-ink select-all">{result.secret}</code>}
     </div>
   );
 }
@@ -37,13 +24,18 @@ export function ActionForm({ action, submit, children, keep = false, className =
   return (
     <form
       ref={form}
-      className={`grid gap-4 ${className}`}
+      className={`grid gap-5 ${className}`}
       onSubmit={async (event) => {
         event.preventDefault();
         setPending(true);
         try {
           const next = await action({}, new FormData(event.currentTarget));
-          setResult(next ?? {});
+          if (next?.ok && !next.secret) {
+            // Done: confirm in a toast and close the dialog the form sits in, if any.
+            toast(next.ok);
+            setResult({});
+            form.current?.closest("dialog")?.close();
+          } else setResult(next ?? {});
           if (next?.ok && !keep) form.current?.reset();
         } catch (error) {
           // Redirects travel as errors and must reach the router.
@@ -64,14 +56,39 @@ export function ActionForm({ action, submit, children, keep = false, className =
 }
 
 /** A single button that runs an action, with an optional confirmation step. */
-export function ActionButton({ action, values, label, className = "btn-quiet", confirm, showOk = false }: { action: Action; values: Record<string, string | number>; label: React.ReactNode; className?: string; confirm?: string; showOk?: boolean }) {
-  const [result, run] = useActionState(action, {});
+export function ActionButton({ action, values, label, className = "btn-quiet", confirm, switchOn }: { action: Action; values: Record<string, string | number>; label: string; className?: string; confirm?: string; /** Draws the button as a switch in this position. */ switchOn?: boolean }) {
+  const [error, setError] = useState<string>();
+  const [pending, setPending] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const go = async () => {
+    setPending(true);
+    setError(undefined);
+    const form = new FormData();
+    for (const [name, value] of Object.entries(values)) form.set(name, String(value));
+    try {
+      const result = await action({}, form);
+      if (result?.error) setError(result.error);
+      else if (result?.ok) toast(result.ok);
+    } catch {
+      setError("Couldn't reach the server. Try again.");
+    } finally {
+      setPending(false);
+      setAsking(false);
+    }
+  };
   return (
-    <form action={run} className="inline-flex flex-wrap items-center gap-2">
-      {Object.entries(values).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
-      <Submit label={label} className={className} confirm={confirm} />
-      <Message result={showOk ? result : { error: result.error }} />
-    </form>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      {asking && <span className="text-[15px]">{confirm}</span>}
+      {switchOn !== undefined ? (
+        <button type="button" role="switch" aria-checked={switchOn} aria-label={label} disabled={pending} onClick={go} className={`h-8 w-14 rounded-full p-1 ${switchOn ? "bg-action" : "bg-edge"}`}>
+          <span className={`switch-knob block size-6 rounded-full bg-panel ${switchOn ? "translate-x-6" : ""}`} />
+        </button>
+      ) : (
+        <button type="button" className={className} disabled={pending} aria-busy={pending} onClick={() => (confirm && !asking ? setAsking(true) : go())}>{label}</button>
+      )}
+      {asking && <button type="button" className="btn-quiet" onClick={() => setAsking(false)}>Keep</button>}
+      {error && <span role="alert" className="text-sm font-medium text-alarm">{error}</span>}
+    </span>
   );
 }
 
@@ -81,7 +98,7 @@ export function Field({ label, hint, as = "input", rows = 4, className = "", ...
   const describedBy = hint ? `${id}-hint` : undefined;
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1 block text-sm font-semibold">{label}</label>
+      <label htmlFor={id} className="mb-1.5 block text-[15px] font-medium">{label}</label>
       {as === "textarea"
         ? <textarea id={id} rows={rows} className="field" aria-describedby={describedBy} {...(props as React.TextareaHTMLAttributes<HTMLTextAreaElement>)} />
         : <input id={id} className="field" aria-describedby={describedBy} {...props} />}
@@ -95,7 +112,7 @@ export function SelectField({ label, options, empty, className = "", ...props }:
   const id = useId();
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1 block text-sm font-semibold">{label}</label>
+      <label htmlFor={id} className="mb-1.5 block text-[15px] font-medium">{label}</label>
       <select id={id} className="field" {...props}>
         {empty !== undefined && <option value="">{empty}</option>}
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -106,21 +123,3 @@ export function SelectField({ label, options, empty, className = "", ...props }:
 
 export const FileField = ({ hint = "Optional. Up to 4 MB." }: { hint?: string }) => <Field label="Attachment" name="file" type="file" hint={hint} />;
 
-/** Closes other open menus when focus or a click moves elsewhere. */
-export function Menu({ label, children, className = "" }: { label: React.ReactNode; children: React.ReactNode; className?: string }) {
-  const ref = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    const close = (event: Event) => {
-      if (event instanceof KeyboardEvent ? event.key === "Escape" : !ref.current?.contains(event.target as Node)) ref.current?.removeAttribute("open");
-    };
-    document.addEventListener("click", close);
-    document.addEventListener("keydown", close);
-    return () => { document.removeEventListener("click", close); document.removeEventListener("keydown", close); };
-  }, []);
-  return (
-    <details ref={ref} className={className}>
-      <summary className="btn-quiet">{label}</summary>
-      <div onClick={(e) => { if ((e.target as HTMLElement).closest("a")) ref.current?.removeAttribute("open"); }}>{children}</div>
-    </details>
-  );
-}

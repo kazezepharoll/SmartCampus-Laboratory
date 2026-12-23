@@ -29,7 +29,7 @@ export default async function Bookings() {
         <Expand label="Book a room">
           <ActionForm action={bookRoom} submit={approve ? "Book room" : "Request booking"}>
             <SelectField label="Room" name="roomId" required empty="Choose a room" options={rooms.map((r) => ({ value: r.id, label: `${r.name} (${r.number}, ${r.capacity} people)` }))} />
-            <div className="grid gap-4 sm:grid-cols-2"><Field label="Starts" name="startsAt" type="datetime-local" required /><Field label="Ends" name="endsAt" type="datetime-local" required /></div>
+            <div className="grid gap-5 sm:grid-cols-2"><Field label="Starts" name="startsAt" type="datetime-local" required /><Field label="Ends" name="endsAt" type="datetime-local" required /></div>
             <Field label="Purpose" name="purpose" maxLength={200} required />
           </ActionForm>
         </Expand>

@@ -24,9 +24,9 @@ export default async function Proposals() {
         const director = can(user.role, "proposals.approve") && p.status === "endorsed";
         return (
           <Row key={p.id}><div className="grid gap-2">
-            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg">{p.title}</h2><p className="text-sm text-soft">{author}, {team ?? "no team"}, {fmtDate(p.createdAt)}</p></div><StatusTag status={p.status} /></div>
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl">{p.title}</h2><p className="text-[15px] text-soft">{author}, {team ?? "no team"}, {fmtDate(p.createdAt)}</p></div><StatusTag status={p.status} /></div>
             <p className="max-w-[70ch] whitespace-pre-line">{p.abstract}</p>
-            {p.note && <p className="max-w-[70ch] border-l-4 border-draft pl-3"><span className="font-semibold">Reviewer&rsquo;s note:</span> {p.note}</p>}
+            {p.note && <p className="max-w-[70ch] rounded-2xl bg-well px-4 py-3"><span className="font-semibold">Reviewer&rsquo;s note:</span> {p.note}</p>}
             <FileLink id={p.fileId} />
             {p.projectId && <Link href={`/projects/${p.projectId}`} className="link w-fit">Open the project</Link>}
             {(manager || director) && <DecisionForm action={decideProposal} proposalId={p.id} accept={manager ? { value: "endorsed", label: "Endorse" } : { value: "approved", label: "Approve" }} />}

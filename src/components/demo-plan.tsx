@@ -18,8 +18,8 @@ export function DemoPlan() {
   const [rooms, setRooms] = useState(start);
   return (
     <div>
-      <div className="border border-[#a9c0f2]/40"><FloorPlan rooms={rooms} width={120} height={66} onPick={(id) => setRooms((all) => all.map((r) => (r.id === id ? { ...r, lit: !r.lit } : r)))} /></div>
-      <p className="mt-3 text-[15px] text-[#dbe6ff]">Example plan. Select a room to switch its lights.</p>
+      <FloorPlan rooms={rooms} width={120} height={66} onPick={(id) => setRooms((all) => all.map((r) => (r.id === id ? { ...r, lit: !r.lit } : r)))} />
+      <p className="mt-3 px-2 text-[15px] text-soft">Example plan. Select a room to switch its lights.</p>
     </div>
   );
 }

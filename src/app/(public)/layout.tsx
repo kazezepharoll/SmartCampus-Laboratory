@@ -1,21 +1,18 @@
 import Link from "next/link";
+import { Brand } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { site } from "@/lib/site";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
+  const links = <><Link href="/news" className="flex min-h-11 items-center rounded-full px-4 font-medium hover:bg-panel">News</Link><Link href="/contact" className="flex min-h-11 items-center rounded-full px-4 font-medium hover:bg-panel">Contact</Link></>;
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-line bg-white">
-        <nav aria-label="Main" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3 sm:px-8">
-          <Link href="/" className="py-1 font-bold" style={{ fontStretch: "112%" }}>{site.name}</Link>
-          <div className="flex items-center gap-5 text-[15px] font-medium">
-            <Link href="/news" className="py-2 hover:text-action">News</Link>
-            <Link href="/contact" className="py-2 hover:text-action">Contact</Link>
-            <Link href="/login" className="btn">Sign in</Link>
-          </div>
-        </nav>
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 pt-5 sm:px-8">
+        <Brand href="/" compact />
+        <nav aria-label="Main" className="flex items-center gap-1.5"><span className="hidden sm:contents">{links}</span><ThemeToggle /><Link href="/login" className="btn ml-1">Sign in</Link></nav>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-line bg-white"><p className="mx-auto max-w-6xl px-4 py-5 text-sm text-soft sm:px-8">{site.name}, {site.institution}</p></footer>
+      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-[15px] text-soft sm:px-8"><p>{site.name}, {site.institution}</p><div className="-ml-4 flex text-ink">{links}</div></footer>
     </div>
   );
 }

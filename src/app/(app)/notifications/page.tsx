@@ -16,7 +16,7 @@ export default async function Notifications() {
   return (
     <Page title="Notifications">
       {rows.some((n) => !n.read) && <div><ActionButton action={markNotificationsRead} values={{}} label="Mark all as read" /></div>}
-      {rows.length ? <Rows>{rows.map((n) => <Row key={n.id}><div className="flex gap-3"><span className={`mt-2 size-2.5 shrink-0 ${n.read ? "" : "bg-lamp"}`} aria-hidden /><div><Link href={n.href} className={`link ${n.read ? "" : "!font-bold"}`}>{n.title}</Link>{!n.read && <span className="sr-only"> (unread)</span>}<p className="text-sm text-soft">{fmtDateTime(n.createdAt)}</p></div></div></Row>)}</Rows> : <Empty>No notifications yet. Decisions, alerts and requests will show up here.</Empty>}
+      {rows.length ? <Rows>{rows.map((n) => <Row key={n.id}><div className="flex gap-3"><span className={`mt-2 size-2.5 shrink-0 rounded-full ${n.read ? "" : "bg-lamp"}`} aria-hidden /><div><Link href={n.href} className={`link ${n.read ? "" : "!font-bold"}`}>{n.title}</Link>{!n.read && <span className="sr-only"> (unread)</span>}<p className="text-[15px] text-soft">{fmtDateTime(n.createdAt)}</p></div></div></Row>)}</Rows> : <Empty>No notifications yet. Decisions, alerts and requests will show up here.</Empty>}
     </Page>
   );
 }

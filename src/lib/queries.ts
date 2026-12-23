@@ -50,6 +50,18 @@ export async function roomHistory(roomId: number, hours: number): Promise<Histor
   return out;
 }
 
+/** Total power drawn by every room, in ten-minute steps over the last day. */
+export async function labPower(): Promise<{ at: number; value: number }[]> {
+  const db = await getDb();
+  const slot = sql<number>`floor(extract(epoch from ${t.readings.at}) / 600)`;
+  const rows = await db.select({ slot, value: sql<number>`avg(${t.readings.value})` }).from(t.readings).innerJoin(t.devices, eq(t.devices.id, t.readings.deviceId))
+    .where(and(eq(t.devices.type, "power"), gte(t.readings.at, new Date(Date.now() - 24 * 3600_000)))).groupBy(t.readings.deviceId, slot).orderBy(slot);
+  const total = new Map<number, number>();
+  for (const r of rows) total.set(Number(r.slot), (total.get(Number(r.slot)) ?? 0) + Number(r.value));
+  // The newest step may not have heard from every room yet, which would look like a drop.
+  return [...total].map(([s, value]) => ({ at: s * 600_000, value })).slice(0, -1);
+}
+
 /** People see their own work; managers see their team's; leadership sees everything. */
 export const proposalScope = (user: CurrentUser) =>
   user.role === "director" || user.role === "vice_rector" ? undefined

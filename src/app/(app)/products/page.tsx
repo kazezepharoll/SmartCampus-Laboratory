@@ -23,7 +23,7 @@ export default async function Products() {
       {write && <Expand label="Add a product"><ActionForm action={createProduct} submit="Add product"><Field label="Name" name="name" maxLength={100} required /><Field label="Description" name="description" as="textarea" maxLength={2000} required /><SelectField label="Project" name="projectId" empty="No project" options={projects.map((p) => ({ value: p.id, label: p.title }))} /><FileField /></ActionForm></Expand>}
       {rows.length ? <Rows>{rows.map(({ x, project, owner }) => (
         <Row key={x.id}><div className="flex flex-wrap justify-between gap-3">
-          <div className="min-w-0 flex-1 basis-64"><h2 className="font-semibold">{x.name}</h2><p className="max-w-[70ch] whitespace-pre-line">{x.description}</p><p className="mt-1 text-sm text-soft">{owner ? `Added by ${owner}` : "Owner unknown"}{project && <>, from <Link href={`/projects/${x.projectId}`} className="link">{project}</Link></>}</p><FileLink id={x.fileId} /></div>
+          <div className="min-w-0 flex-1 basis-64"><h2 className="text-lg">{x.name}</h2><p className="max-w-[70ch] whitespace-pre-line">{x.description}</p><p className="mt-1 text-[15px] text-soft">{owner ? `Added by ${owner}` : "Owner unknown"}{project && <>, from <Link href={`/projects/${x.projectId}`} className="link">{project}</Link></>}</p><FileLink id={x.fileId} /></div>
           <div className="flex flex-wrap items-start gap-2"><StatusTag status={x.status} />
             {write && (user.role === "director" || x.ownerId === user.id) && <>
               {x.status !== "available" && <ActionButton action={setProductStatus} values={{ productId: x.id, status: "available" }} label="Make available" />}

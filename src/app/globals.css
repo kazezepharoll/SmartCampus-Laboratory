@@ -1,48 +1,121 @@
-@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/onest/wght.css";
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #12204a;
-  --color-soft: #50608a;
-  --color-blueprint: #16357f;
-  --color-blueprint-deep: #102966;
-  --color-draft: #a9c0f2;
-  --color-sheet: #f3f6fb;
-  --color-line: #d3dcec;
-  --color-action: #2456c7;
-  --color-lamp: #ffcb45;
-  --color-alarm: #b8242f;
-  --color-fine: #17704f;
-  --color-caution: #8a5a00;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --ground: #e9eff0;
+  --panel: #ffffff;
+  --well: #f1f5f5;
+  --ink: #1b2c33;
+  --soft: #526670;
+  --line: #dbe4e6;
+  --edge: #8798a0;
+  --action: #0c6a63;
+  --action-hover: #09534e;
+  --on-action: #ffffff;
+  --lamp: #ffd46b;
+  --alarm: #b3303c;
+  --fine: #17694b;
+  --caution: #7d5300;
+  --tint-warm: #ffe7da;
+  --tint-air: #dcf1e6;
+  --tint-power: #fff0c6;
+  --tint-people: #e7e4fb;
+  --tint-alarm: #fde2e3;
+  --chart: #008577;
+  --slab: #d3dfe1;
+  --room: #f8fbfb;
+  --room-lit: #ffd97d;
+  --room-lit-edge: #ffe9b3;
+  --on-lit: #3a2c05;
+  --shadow: 0 1px 2px rgb(27 44 51 / 0.04), 0 10px 28px -14px rgb(27 44 51 / 0.16);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #11191c;
+  --panel: #1b262b;
+  --well: #243238;
+  --ink: #e8f0f1;
+  --soft: #a3b5bb;
+  --line: #2d3c43;
+  --edge: #6f858d;
+  --action: #7ad8cb;
+  --action-hover: #9ce6dc;
+  --on-action: #06302c;
+  --lamp: #f3c95f;
+  --alarm: #ff9a9f;
+  --fine: #86dcb4;
+  --caution: #f3cf7a;
+  --tint-warm: #4a3329;
+  --tint-air: #213f35;
+  --tint-power: #453a1c;
+  --tint-people: #35324f;
+  --tint-alarm: #502a2f;
+  --chart: #1fa597;
+  --slab: #0c1315;
+  --room: #26343a;
+  --room-lit: #eebf55;
+  --room-lit-edge: #f7d88f;
+  --shadow: none;
+}
+
+@theme inline {
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-well: var(--well);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action: var(--on-action);
+  --color-lamp: var(--lamp);
+  --color-on-lit: var(--on-lit);
+  --color-alarm: var(--alarm);
+  --color-fine: var(--fine);
+  --color-caution: var(--caution);
+  --color-warm: var(--tint-warm);
+  --color-air: var(--tint-air);
+  --color-power: var(--tint-power);
+  --color-people: var(--tint-people);
+  --color-danger: var(--tint-alarm);
+  --shadow-panel: var(--shadow);
 }
 
 @layer base {
-  html { color: var(--color-ink); background: var(--color-sheet); }
-  h1, h2, h3 { font-stretch: 112%; font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
-  a, button, input, select, textarea, summary { outline-offset: 2px; }
-  :focus-visible { outline: 2.5px solid var(--color-action); }
-  .on-blueprint :focus-visible { outline-color: var(--color-lamp); }
+  html { color: var(--ink); background: var(--ground); }
+  h1, h2, h3 { font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+  :focus-visible { outline: 2.5px solid var(--action); outline-offset: 2px; }
   button, summary, select { cursor: pointer; }
   button:disabled { cursor: not-allowed; opacity: 0.55; }
-  /* let grid children shrink, so wide plans and tables scroll inside their own box */
+  /* let grid children shrink, so wide tables scroll inside their own box */
   .grid > * { min-width: 0; }
   summary { list-style: none; }
   summary::-webkit-details-marker { display: none; }
+  body:has(dialog[open]) { overflow: hidden; }
 }
 
 @layer components {
-  .field { @apply w-full rounded-sm border border-[#93a3c4] bg-white px-3 py-2 text-[15px] text-ink; }
-  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-sm bg-action px-4 py-2 text-[15px] font-semibold text-white hover:bg-blueprint; }
-  .btn-quiet { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-sm border border-[#93a3c4] bg-white px-3 py-1.5 text-sm font-semibold text-ink hover:border-action hover:text-action; }
-  .btn-danger { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-sm border border-[#93a3c4] bg-white px-3 py-1.5 text-sm font-semibold text-alarm hover:border-alarm; }
-  .link { @apply font-medium text-action underline decoration-1 underline-offset-3 hover:text-blueprint; }
-  .blueprint-grid {
-    background-color: var(--color-blueprint);
-    background-image: linear-gradient(rgb(169 192 242 / 0.09) 1px, transparent 1px), linear-gradient(90deg, rgb(169 192 242 / 0.09) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
+  .field { @apply min-h-11 w-full rounded-xl border border-edge bg-panel px-3.5 py-2 text-ink; }
+  .field[type="file"] { @apply file:mr-3 file:rounded-full file:border-0 file:bg-well file:px-3 file:py-1 file:font-medium file:text-ink; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-action px-5 py-2 font-semibold text-on-action hover:bg-action-hover; }
+  .btn-quiet { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-well px-4 py-1.5 text-[15px] font-semibold text-ink hover:bg-line; }
+  .btn-danger { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-well px-4 py-1.5 text-[15px] font-semibold text-alarm hover:bg-danger; }
+  .btn-icon { @apply relative inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-panel text-ink shadow-panel hover:bg-well; }
+  .link { @apply font-semibold text-action underline-offset-3 hover:underline; }
+  .panel { @apply rounded-3xl bg-panel shadow-panel; }
 }
 
-.door-leaf, .room-fill { transition: transform 0.35s ease, fill 0.25s ease; }
-@media (prefers-reduced-motion: reduce) { .door-leaf, .room-fill { transition: none; } }
+dialog::backdrop { background: rgb(10 20 24 / 0.45); }
+.plan-door, .plan-room { transition: transform 0.35s ease, fill 0.3s ease; }
+.switch-knob { transition: translate 0.2s ease; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] > div { animation: rise 0.2s ease-out; }
+  .toast { animation: rise 0.2s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+}
+@media (prefers-reduced-motion: reduce) { .plan-door, .plan-room, .switch-knob { transition: none; } }

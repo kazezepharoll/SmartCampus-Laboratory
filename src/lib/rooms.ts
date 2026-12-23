@@ -16,7 +16,12 @@ export function layoutPlan<T extends Placed>(rooms: T[]): { placed: (T & { box: 
     return { ...r, box };
   });
   const start = bottom ? bottom + 10 : 0;
-  const extra = rooms.filter((r) => r.planX === null).map((r, i) => ({ ...r, box: { x: (i % 3) * 40, y: start + Math.floor(i / 3) * 38, w: 40, h: 28 } }));
+  const extra = rooms.filter((r) => r.planX === null).map((r, i, all) => {
+    // Three to a row; a shorter last row shares the full width.
+    const row = Math.floor(i / 3);
+    const w = width / Math.min(3, all.length - row * 3);
+    return { ...r, box: { x: (i % 3) * w, y: start + row * 38, w, h: 28 } };
+  });
   const height = Math.max(bottom, ...extra.map((r) => r.box.y + r.box.h), 28);
   return { placed: [...fixed, ...extra], width, height };
 }

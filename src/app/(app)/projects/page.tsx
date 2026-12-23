@@ -27,7 +27,7 @@ export default async function Projects() {
       {create && (
         <Expand label="New project"><ActionForm action={createProject} submit="Create project">
           <Field label="Title" name="title" maxLength={160} required /><Field label="Summary" name="summary" as="textarea" maxLength={2000} required />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2">
             {!manager && <SelectField label="Team" name="teamId" empty="No team" options={teams.map((x) => ({ value: x.id, label: x.name }))} />}
             <SelectField label="Lead" name="leadId" empty="No lead yet" options={people.map((x) => ({ value: x.id, label: x.name }))} />
             <SelectField label="Laboratory" name="labId" empty="None" options={labs.map((x) => ({ value: x.id, label: x.name }))} /><Field label="Due" name="dueOn" type="date" />

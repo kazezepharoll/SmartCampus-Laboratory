@@ -17,6 +17,11 @@ test("a cooling fault overheats the room past the default limit", () => {
   assert.ok(after({ ...start, ac: 1 }, context({ faults: new Set<DeviceType>(["temperature"]) }), 30).temperature > 30);
 });
 
+test("an overheating test passes the limit within two minutes, even on a cool night", () => {
+  // Two minutes of real time is 24 steps.
+  assert.ok(after({ ...start, temperature: 18 }, context({ hour: 3, faults: new Set<DeviceType>(["temperature"]) }), 24).temperature > 30);
+});
+
 test("automatic mode turns everything off in an empty room at night", () => {
   const s = after({ ...start, light: 1, ac: 1 }, context({ hour: 23, autoMode: true }), 5);
   assert.deepEqual([s.light, s.ac], [0, 0]);

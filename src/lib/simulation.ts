@@ -47,7 +47,7 @@ export function stepRoom(prev: RoomState, ctx: RoomContext, minutes: number, ran
 
   const passive = outdoorTemperature(ctx.hour) + 1 + s.occupancy * 0.12 + ctx.baseLoad / 600;
   const cooling = s.ac === 1 && !ctx.faults.has("temperature");
-  const target = ctx.faults.has("temperature") ? passive + 14 : cooling ? ctx.setpoint : passive;
+  const target = ctx.faults.has("temperature") ? Math.max(passive + 14, 45) : cooling ? ctx.setpoint : passive;
   s.temperature = clamp(toward(s.temperature, target, cooling ? 0.09 : 0.05, minutes) + noise(0.12), 5, 60);
 
   s.humidity = clamp(toward(s.humidity, cooling ? 45 : 58, 0.04, minutes) + noise(0.5), 5, 98);
